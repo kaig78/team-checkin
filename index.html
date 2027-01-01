@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="robots" content="noindex">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Team Check-in</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: #0f172a;
+      color: #f1f5f9;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    h1 {
+      font-size: 1.1rem;
+      font-weight: 500;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: #64748b;
+      margin-bottom: 32px;
+    }
+
+    .card {
+      background: #1e293b;
+      border-radius: 20px;
+      padding: 40px 48px;
+      width: 100%;
+      max-width: 720px;
+      display: flex;
+      flex-direction: column;
+      gap: 36px;
+      box-shadow: 0 25px 60px rgba(0,0,0,0.4);
+    }
+
+    /* ── SECTION LABELS ── */
+    .section-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #475569;
+      margin-bottom: 12px;
+    }
+
+    /* ── MOOD SLIDER ── */
+    .mood-section {}
+
+    .sky {
+      position: relative;
+      height: 130px;
+      border-radius: 14px;
+      overflow: hidden;
+      margin-bottom: 16px;
+      background: linear-gradient(to bottom, #1e3a5f, #2563eb);
+      transition: background 0.6s ease;
+    }
+
+    /* ── CLOUDS ── */
+    .clouds-layer {
+      position: absolute;
+      inset: 0;
+      transition: opacity 0.6s ease;
+    }
+
+    .cloud {
+      position: absolute;
+      background: white;
+      border-radius: 50px;
+    }
+
+    /* cloud 1 – large left */
+    .cloud-1 { width: 130px; height: 38px; top: 28px; left: 30px; }
+    .cloud-1::before {
+      content: '';
+      position: absolute;
+      width: 68px; height: 68px;
+      background: white;
+      border-radius: 50%;
+      top: -34px; left: 18px;
+    }
+    .cloud-1::after {
+      content: '';
+      position: absolute;
+      width: 46px; height: 46px;
+      background: white;
+      border-radius: 50%;
+      top: -22px; left: 58px;
+    }
+
+    /* cloud 2 – medium right */
+    .cloud-2 { width: 100px; height: 30px; top: 18px; right: 50px; }
+    .cloud-2::before {
+      content: '';
+      position: absolute;
+      width: 52px; height: 52px;
+      background: white;
+      border-radius: 50%;
+      top: -26px; left: 12px;
+    }
+    .cloud-2::after {
+      content: '';
+      position: absolute;
+      width: 36px; height: 36px;
+      background: white;
+      border-radius: 50%;
+      top: -16px; left: 48px;
+    }
+
+    /* cloud 3 – small mid */
+    .cloud-3 { width: 76px; height: 22px; top: 58px; left: 48%; opacity: 0.7; }
+    .cloud-3::before {
+      content: '';
+      position: absolute;
+      width: 38px; height: 38px;
+      background: white;
+      border-radius: 50%;
+      top: -20px; left: 10px;
+    }
+
+    /* ── RAIN ── */
+    .rain-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      transition: opacity 0.6s ease;
+    }
+
+    .drop {
+      position: absolute;
+      bottom: 0;
+      width: 2px;
+      border-radius: 2px;
+      background: rgba(147, 197, 253, 0.75);
+      animation: fall linear infinite;
+    }
+
+    @keyframes fall {
+      0%   { transform: translateY(-130px); opacity: 0.8; }
+      100% { transform: translateY(130px);  opacity: 0.2; }
+    }
+
+    /* ── SUN ── */
+    .sun-layer {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.6s ease;
+    }
+
+    .sun {
+      width: 60px;
+      height: 60px;
+      background: radial-gradient(circle, #fef08a, #facc15);
+      border-radius: 50%;
+      box-shadow: 0 0 0 14px rgba(253,224,71,0.22), 0 0 0 28px rgba(253,224,71,0.1);
+      transition: transform 0.5s ease;
+    }
+
+    .mood-slider-wrap {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .mood-slider-wrap span {
+      font-size: 1.4rem;
+    }
+
+    input[type=range] {
+      -webkit-appearance: none;
+      flex: 1;
+      height: 6px;
+      border-radius: 4px;
+      background: #334155;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #f8fafc;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+
+    input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.2); }
+
+    .mood-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      width: 32px;
+      text-align: right;
+      color: #f8fafc;
+    }
+
+    /* ── QUESTIONS ── */
+    .question-section {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      padding: 20px 22px;
+      background: #0f172a;
+      border-radius: 14px;
+      border-left: 3px solid #3b82f6;
+    }
+
+    .question-section .q-icon {
+      font-size: 1.4rem;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .question-section .q-text {
+      font-size: 1.25rem;
+      font-weight: 500;
+      color: #e2e8f0;
+      line-height: 1.4;
+    }
+
+    /* ── TIMER ── */
+    .timer-section {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 4px;
+      border-top: 1px solid #1e293b;
+      margin-top: -8px;
+    }
+
+    .timer-display {
+      font-size: 2.2rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: #f8fafc;
+      letter-spacing: 0.04em;
+      transition: color 0.3s;
+    }
+
+    .timer-display.warning { color: #f59e0b; }
+    .timer-display.urgent  { color: #ef4444; }
+
+    .timer-bar-wrap {
+      flex: 1;
+      margin: 0 20px;
+      height: 6px;
+      background: #334155;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .timer-bar {
+      height: 100%;
+      width: 100%;
+      background: #3b82f6;
+      border-radius: 4px;
+      transform-origin: left;
+      transition: background 0.3s;
+    }
+
+    .timer-controls {
+      display: flex;
+      gap: 10px;
+    }
+
+    button {
+      padding: 9px 20px;
+      border-radius: 10px;
+      border: none;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      letter-spacing: 0.04em;
+      transition: opacity 0.2s, transform 0.1s;
+    }
+
+    button:active { transform: scale(0.97); }
+
+    .btn-start {
+      background: #3b82f6;
+      color: white;
+    }
+
+    .btn-reset {
+      background: #334155;
+      color: #94a3b8;
+    }
+
+    .btn-next {
+      width: 100%;
+      padding: 14px;
+      background: #22c55e;
+      color: white;
+      font-size: 1rem;
+      border-radius: 12px;
+      letter-spacing: 0.06em;
+    }
+
+    .btn-next:hover { opacity: 0.88; }
+  </style>
+</head>
+<body>
+
+  <h1>Team Check-in</h1>
+
+  <div class="card">
+
+    <!-- MOOD -->
+    <div class="mood-section">
+      <div class="section-label">Current mood</div>
+      <div class="sky" id="sky">
+        <div class="clouds-layer" id="cloudsLayer">
+          <div class="cloud cloud-1"></div>
+          <div class="cloud cloud-2"></div>
+          <div class="cloud cloud-3"></div>
+        </div>
+        <div class="rain-layer" id="rainLayer"></div>
+        <div class="sun-layer" id="sunLayer">
+          <div class="sun" id="sun"></div>
+        </div>
+      </div>
+      <div class="mood-slider-wrap">
+        <span>☁️</span>
+        <input type="range" id="moodSlider" min="0" max="5" value="2" step="1">
+        <span>☀️</span>
+        <div class="mood-value" id="moodValue">2</div>
+      </div>
+    </div>
+
+    <!-- HIGHLIGHT -->
+    <div class="question-section">
+      <div class="q-icon">✨</div>
+      <div class="q-text">Highlight this week was…</div>
+    </div>
+
+    <!-- CHALLENGE -->
+    <div class="question-section" style="border-left-color: #f59e0b;">
+      <div class="q-icon">🧩</div>
+      <div class="q-text">A challenge I have on my desk right now</div>
+    </div>
+
+    <!-- TIMER -->
+    <div class="timer-section">
+      <div class="timer-display" id="timerDisplay">0:30</div>
+      <div class="timer-bar-wrap">
+        <div class="timer-bar" id="timerBar"></div>
+      </div>
+      <div class="timer-controls">
+        <button class="btn-start" id="btnStart" onclick="toggleTimer()">Start</button>
+        <button class="btn-reset" onclick="resetTimer()">Reset</button>
+      </div>
+    </div>
+
+    <!-- NEXT -->
+    <button class="btn-next" onclick="nextPerson()">Next person →</button>
+
+  </div>
+
+  <script>
+    // ── MOOD ──
+    const slider      = document.getElementById('moodSlider');
+    const moodValue   = document.getElementById('moodValue');
+    const sky         = document.getElementById('sky');
+    const cloudsLayer = document.getElementById('cloudsLayer');
+    const rainLayer   = document.getElementById('rainLayer');
+    const sunLayer    = document.getElementById('sunLayer');
+    const sunEl       = document.getElementById('sun');
+
+    const skyColors = [
+      ['#0d1117','#1f2937'],   // 0 – storm
+      ['#1a1a2e','#374151'],   // 1 – heavy overcast
+      ['#1e3a5f','#2563eb'],   // 2 – partly cloudy
+      ['#1e4d6e','#0ea5e9'],   // 3 – mostly clear
+      ['#0c4a6e','#38bdf8'],   // 4
+      ['#0369a1','#7dd3fc'],   // 5 – full sun
+    ];
+
+    // Build rain drops once
+    const NUM_DROPS = 28;
+    for (let i = 0; i < NUM_DROPS; i++) {
+      const d = document.createElement('div');
+      d.className = 'drop';
+      const h = 8 + Math.random() * 16;
+      d.style.cssText = `
+        left: ${Math.random() * 100}%;
+        height: ${h}px;
+        animation-duration: ${0.55 + Math.random() * 0.45}s;
+        animation-delay: ${-Math.random() * 1.2}s;
+        opacity: ${0.5 + Math.random() * 0.4};
+      `;
+      rainLayer.appendChild(d);
+    }
+
+    function updateMood(v) {
+      moodValue.textContent = v;
+      const [top, bot] = skyColors[v];
+      sky.style.background = `linear-gradient(to bottom, ${top}, ${bot})`;
+
+      // clouds: fully visible at 0–2, fade out toward 5
+      cloudsLayer.style.opacity = v <= 2 ? 1 : Math.max(0, (5 - v) / 3);
+
+      // rain: only at 0–1
+      rainLayer.style.opacity = v === 0 ? 1 : v === 1 ? 0.55 : 0;
+
+      // sun: appears at 3+
+      sunLayer.style.opacity = v >= 3 ? (v - 2) / 3 : 0;
+      sunEl.style.transform  = `scale(${0.7 + v * 0.08})`;
+    }
+
+    slider.addEventListener('input', () => updateMood(+slider.value));
+    updateMood(2);
+
+    // ── TIMER ──
+    const TOTAL = 30;
+    let remaining = TOTAL;
+    let running   = false;
+    let interval  = null;
+
+    const display  = document.getElementById('timerDisplay');
+    const bar      = document.getElementById('timerBar');
+    const btnStart = document.getElementById('btnStart');
+
+    function renderTimer() {
+      const m = Math.floor(remaining / 60);
+      const s = remaining % 60;
+      display.textContent = `${m}:${s.toString().padStart(2,'0')}`;
+      const pct = (remaining / TOTAL) * 100;
+      bar.style.width = pct + '%';
+      display.className = 'timer-display' +
+        (remaining <= 10 && remaining > 5 ? ' warning' :
+         remaining <= 5  ? ' urgent'  : '');
+      bar.style.background =
+        remaining <= 5  ? '#ef4444' :
+        remaining <= 10 ? '#f59e0b' : '#3b82f6';
+    }
+
+    function toggleTimer() {
+      if (running) {
+        clearInterval(interval);
+        running = false;
+        btnStart.textContent = 'Resume';
+      } else {
+        if (remaining === 0) return;
+        running = true;
+        btnStart.textContent = 'Pause';
+        interval = setInterval(() => {
+          if (remaining > 0) {
+            remaining--;
+            renderTimer();
+          } else {
+            clearInterval(interval);
+            running = false;
+            btnStart.textContent = 'Start';
+            playBeep();
+          }
+        }, 1000);
+      }
+    }
+
+    function resetTimer() {
+      clearInterval(interval);
+      running   = false;
+      remaining = TOTAL;
+      btnStart.textContent = 'Start';
+      renderTimer();
+    }
+
+    function playBeep() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        [0, 0.2, 0.4].forEach(t => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.frequency.value = 880;
+          gain.gain.setValueAtTime(0.3, ctx.currentTime + t);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + t + 0.15);
+          osc.start(ctx.currentTime + t);
+          osc.stop(ctx.currentTime + t + 0.15);
+        });
+      } catch(e) {}
+    }
+
+    renderTimer();
+
+    // ── NEXT PERSON ──
+    function nextPerson() {
+      slider.value = 2;
+      updateMood(2);
+      resetTimer();
+    }
+  </script>
+</body>
+</html>
